@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizzaria Pantanal - Chat</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #e5ddd5; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        #chat-container { width: 100%; max-width: 450px; height: 95vh; background: white; border-radius: 15px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 5px 20px rgba(0,0,0,0.2); }
+        #chat-window { flex: 1; padding: 20px; overflow-y: auto; background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png'); display: flex; flex-direction: column; gap: 10px; }
+
+        .msg { padding: 12px; border-radius: 10px; max-width: 85%; font-size: 15px; line-height: 1.4; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .user { background: #dcf8c6; align-self: flex-end; }
+        .bot { background: #fff; align-self: flex-start; }
+
+        #action-area { padding: 15px; background: #f0f0f0; border-top: 1px solid #ddd; display: flex; flex-direction: column; gap: 12px; }
+        .input-row { display: flex; gap: 8px; }
+        input { flex: 1; padding: 12px; border-radius: 25px; border: 1px solid #ccc; outline: none; font-size: 15px; }
+        .btn-send { background: #075e54; color: white; border: none; padding: 10px 18px; border-radius: 25px; cursor: pointer; font-weight: bold; }
+
+        .btn-whatsapp {
+            background: #25d366; color: white; text-decoration: none; padding: 15px; border-radius: 10px;
+            text-align: center; font-weight: bold; font-size: 16px; display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div id="chat-container">
+    <div id="chat-window" id="chat-window">
+        <div class="msg bot">Olá! Bem-vindo à Pizzaria Pantanal. O que gostaria de pedir hoje?</div>
+    </div>
+
+    <div id="action-area">
+        <div class="input-row">
+            <input type="text" id="user-input" placeholder="Digite seu pedido...">
+            <button class="btn-send" onclick="enviarMensagem()">></button>
+        </div>
+
+        <!-- SEU LINK FIXO DO WHATSAPP -->
+        <a href="https://wa.link/zfk4x4" target="_blank" class="btn-whatsapp">
+            🟢 IR PARA O WHATSAPP
+        </a>
+    </div>
+</div>
+
+<script>
+    const chatWindow = document.getElementById('chat-window');
+    const userInput = document.getElementById('user-input');
+
+    async function enviarMensagem() {
+        const texto = userInput.value.trim();
+        if (!texto) return;
+
+        chatWindow.innerHTML += `<div class="msg user">${texto}</div>`;
+        userInput.value = '';
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+
+        try {
+            const response = await fetch('/perguntar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mensagem: texto })
+            });
+            const data = await response.json();
+            chatWindow.innerHTML += `<div class="msg bot">${marked.parse(data.resposta)}</div>`;
+        } catch (e) {
+            chatWindow.innerHTML += `<div class="msg bot">Erro no servidor. Tente novamente.</div>`;
+        }
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    userInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') enviarMensagem(); });
+</script>
+
+</body>
+</html>
